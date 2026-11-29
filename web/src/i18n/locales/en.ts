@@ -536,8 +536,9 @@ export const en = {
     upgradeLedger: 'Upgrade ledger skeleton',
     upgradeLedgerDone: 'Ledger skeleton upgraded',
     upgradeSnapshotWarn: 'The ledger was upgraded, but a Git snapshot could not be written.',
+    upgradeBackupWarn: 'These files differ from the new preset; the old copies were saved:',
     upgradeLedgerHint:
-      'This folder is an older BeanDesk ledger. Upgrade adds missing policies/base files and refreshes the marker. It does not change data/ entries.',
+      'This folder is an older BeanDesk ledger. Upgrade adds missing policies/base files and refreshes the marker; base files you changed are backed up first. It does not change data/ entries.',
     upgradeLedgerConfirm: 'Upgrade',
     adoptLedger: 'Adopt as standard ledger',
     adoptLedgerDone: 'Ledger adopted',

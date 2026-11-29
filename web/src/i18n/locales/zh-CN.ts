@@ -525,8 +525,9 @@ export const zhCN = {
     upgradeLedger: '升级账套结构',
     upgradeLedgerDone: '账套结构已升级',
     upgradeSnapshotWarn: '账套结构已升级，但未能写入 Git 快照。',
+    upgradeBackupWarn: '以下文件与新版预设不同，旧内容已备份：',
     upgradeLedgerHint:
-      '当前目录是旧版 BeanDesk 账套。升级会补齐缺失的 policies/base 并刷新标记，不会改动 data/ 中的记账分录。',
+      '当前目录是旧版 BeanDesk 账套。升级会补齐缺失的 policies/base 并刷新标记；你修改过的 base 文件会先备份。不会改动 data/ 中的记账分录。',
     upgradeLedgerConfirm: '升级',
     adoptLedger: '接管为标准账套',
     adoptLedgerDone: '已接管为标准账套',

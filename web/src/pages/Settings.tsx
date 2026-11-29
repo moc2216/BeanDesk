@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { useQueryClient } from '@tanstack/react-query'
 import { invoke, isTauri } from '@tauri-apps/api/core'
+import { toast } from 'sonner'
 import {
   Archive,
   ChevronDown,
@@ -586,7 +587,10 @@ function ConnectionSettings() {
         await invoke('policy_switch_locale', { directory, locale: packLocale })
         desktop.appendLog(t('policy.switchLocaleDone'))
       } else {
-        const report = await invoke<{ warnings: string[] }>('upgrade_ledger', {
+        const report = await invoke<{
+          warnings: string[]
+          backedUp?: { path: string; backup: string }[]
+        }>('upgrade_ledger', {
           directory,
           locale: packLocale,
         })
@@ -595,6 +599,13 @@ function ConnectionSettings() {
         )
         if (report.warnings.length > 0) {
           desktop.appendLog(t('settings.upgradeSnapshotWarn'), 'error')
+        }
+        if (report.backedUp && report.backedUp.length > 0) {
+          const detail = report.backedUp
+            .map((item) => `${item.path} → ${item.backup}`)
+            .join('；')
+          toast.warning(t('settings.upgradeBackupWarn'), { description: detail })
+          desktop.appendLog(`${t('settings.upgradeBackupWarn')} ${detail}`, 'error')
         }
       }
       await queryClient.invalidateQueries({ queryKey: POLICY_STATUS_QUERY })

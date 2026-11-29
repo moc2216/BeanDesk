@@ -34,11 +34,19 @@ pub struct LedgerInspect {
     pub app_ledger: bool,
 }
 
+#[derive(Debug, Clone, Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupEntry {
+    pub path: String,
+    pub backup: String,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UpgradeReport {
     pub adopted: bool,
     pub written: Vec<String>,
+    pub backed_up: Vec<BackupEntry>,
     pub version: u32,
     pub locale: String,
     pub warnings: Vec<String>,
@@ -184,14 +192,16 @@ pub fn upgrade_ledger_tree(directory: &Path, locale: &str) -> Result<UpgradeRepo
         return Ok(UpgradeReport {
             adopted: false,
             written: Vec::new(),
+            backed_up: Vec::new(),
             version: SKELETON_VERSION,
             locale: inspect.locale.unwrap_or_else(|| locale.to_string()),
             warnings: Vec::new(),
         });
     }
     let adopted = inspect.kind == "foreign";
+    let previous_version = inspect.version.unwrap_or(1);
     let before = crate::backup::git_snapshot(directory).is_err();
-    let mut written = sync_baseline(directory, pack)?;
+    let (mut written, backed_up) = sync_baseline(directory, pack, previous_version)?;
     write_marker(directory, locale)?;
     written.push(APP_MARKER.to_string());
     let after = crate::backup::git_snapshot(directory).is_err();
@@ -203,6 +213,7 @@ pub fn upgrade_ledger_tree(directory: &Path, locale: &str) -> Result<UpgradeRepo
     Ok(UpgradeReport {
         adopted,
         written,
+        backed_up,
         version: SKELETON_VERSION,
         locale: locale.to_string(),
         warnings,
@@ -276,8 +287,13 @@ fn baseline_missing(directory: &Path, pack: &LedgerPreset) -> bool {
         || !directory.join("documents").is_dir()
 }
 
-fn sync_baseline(directory: &Path, pack: &LedgerPreset) -> Result<Vec<String>, String> {
+fn sync_baseline(
+    directory: &Path,
+    pack: &LedgerPreset,
+    previous_version: u32,
+) -> Result<(Vec<String>, Vec<BackupEntry>), String> {
     let mut written = Vec::new();
+    let mut backed_up = Vec::new();
     let documents = directory.join("documents");
     if !documents.is_dir() {
         fs::create_dir_all(&documents).map_err(|error| error.to_string())?;
@@ -291,6 +307,9 @@ fn sync_baseline(directory: &Path, pack: &LedgerPreset) -> Result<Vec<String>, S
         written.push("policies/README.md".into());
     }
     for (rel, contents) in base_files(pack) {
+        if let Some(entry) = backup_changed_file(directory, rel, contents, previous_version)? {
+            backed_up.push(entry);
+        }
         if write_if_changed(&directory.join(rel), contents)? {
             written.push(rel.to_string());
         }
@@ -298,10 +317,66 @@ fn sync_baseline(directory: &Path, pack: &LedgerPreset) -> Result<Vec<String>, S
     if pack.rules.is_none() {
         let stale_rules = directory.join("policies/base/rules.toml");
         if stale_rules.is_file() {
+            if let Some(entry) =
+                backup_file(directory, "policies/base/rules.toml", previous_version)?
+            {
+                backed_up.push(entry);
+            }
             fs::remove_file(&stale_rules).map_err(|error| error.to_string())?;
         }
     }
-    Ok(written)
+    Ok((written, backed_up))
+}
+
+fn backup_changed_file(
+    directory: &Path,
+    rel: &str,
+    next: &str,
+    previous_version: u32,
+) -> Result<Option<BackupEntry>, String> {
+    let path = directory.join(rel);
+    let current = match fs::read_to_string(&path) {
+        Ok(current) => current,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error.to_string()),
+    };
+    if current == next {
+        return Ok(None);
+    }
+    backup_file(directory, rel, previous_version)
+}
+
+fn backup_file(
+    directory: &Path,
+    rel: &str,
+    previous_version: u32,
+) -> Result<Option<BackupEntry>, String> {
+    let path = directory.join(rel);
+    if !path.is_file() {
+        return Ok(None);
+    }
+    let (backup_path, backup_rel) = next_backup_path(directory, rel, previous_version);
+    fs::copy(&path, &backup_path).map_err(|error| error.to_string())?;
+    Ok(Some(BackupEntry {
+        path: rel.to_string(),
+        backup: backup_rel,
+    }))
+}
+
+fn next_backup_path(directory: &Path, rel: &str, previous_version: u32) -> (PathBuf, String) {
+    let mut attempt = 1;
+    loop {
+        let backup = if attempt == 1 {
+            format!("{rel}.v{previous_version}.bak")
+        } else {
+            format!("{rel}.v{previous_version}-{attempt}.bak")
+        };
+        let path = directory.join(&backup);
+        if !path.exists() {
+            return (path, backup);
+        }
+        attempt += 1;
+    }
 }
 
 fn gitignore_needs_update(directory: &Path) -> bool {
@@ -660,6 +735,30 @@ mod tests {
                 .unwrap()
                 .contains("入账前查重")
         );
+        let guide_backup = report
+            .backed_up
+            .iter()
+            .find(|entry| entry.path == "policies/base/bookkeeping-guide.md")
+            .expect("edited guide should be backed up");
+        assert_eq!(
+            fs::read_to_string(root.join(&guide_backup.backup)).unwrap(),
+            "old-v2-bookkeeping-guide\n"
+        );
+        let filing_backup = report
+            .backed_up
+            .iter()
+            .find(|entry| entry.path == "policies/base/document-filing.md")
+            .expect("edited filing guide should be backed up");
+        assert_eq!(
+            fs::read_to_string(root.join(&filing_backup.backup)).unwrap(),
+            "old-v2-document-filing\n"
+        );
+        assert!(
+            !report
+                .backed_up
+                .iter()
+                .any(|entry| entry.path == "policies/base/chart-of-accounts.md")
+        );
         assert_eq!(
             fs::read_to_string(root.join("policies/README.md")).unwrap(),
             "keep-user-readme\n"
@@ -673,6 +772,50 @@ mod tests {
             "keep-entry\n"
         );
         assert_eq!(inspect_ledger(&root).unwrap().kind, "current");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn upgrade_backs_up_custom_rules_before_removing_them() {
+        let root = scratch("upgrade-rules-backup");
+        init_ledger_tree(&root, "zh-CN").unwrap();
+        fs::write(
+            root.join(APP_MARKER),
+            "{\"version\":2,\"locale\":\"zh-CN\"}\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("policies/base/rules.toml"),
+            "custom-rule = true\n",
+        )
+        .unwrap();
+
+        let report = upgrade_ledger_tree(&root, "en").unwrap();
+        assert!(!root.join("policies/base/rules.toml").exists());
+        let rule_backup = report
+            .backed_up
+            .iter()
+            .find(|entry| entry.path == "policies/base/rules.toml")
+            .expect("removed rules should be backed up");
+        assert_eq!(
+            fs::read_to_string(root.join(&rule_backup.backup)).unwrap(),
+            "custom-rule = true\n"
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn upgrade_does_not_back_up_unchanged_base_files() {
+        let root = scratch("upgrade-no-backup");
+        init_ledger_tree(&root, "zh-CN").unwrap();
+        fs::write(
+            root.join(APP_MARKER),
+            "{\"version\":2,\"locale\":\"zh-CN\"}\n",
+        )
+        .unwrap();
+
+        let report = upgrade_ledger_tree(&root, "zh-CN").unwrap();
+        assert!(report.backed_up.is_empty());
         let _ = fs::remove_dir_all(&root);
     }
 

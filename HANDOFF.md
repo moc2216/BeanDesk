@@ -23,7 +23,7 @@ gh run list -R moc2216/BeanDesk --branch main --limit 3
 | identifier | `app.beandesk.desktop`（保留，沿用本机数据目录） |
 | 自动更新 | 已关闭，`plugins.updater = null`，无 endpoint / 公钥 |
 | 最近全绿 CI | run `46259480897`（`ec7068a`）：web / rust / docs / windows 全 success |
-| 测试基线 | Web `196 pass / 0 fail`（26 文件，543 expect）；Rust `153 passed`（本机） |
+| 测试基线 | Web `196 pass / 0 fail`（26 文件，543 expect）；Rust `155 passed`（本机） |
 | 已发布 | `v0.3.0`（2026-11-29）：https://github.com/moc2216/BeanDesk/releases/tag/v0.3.0 |
 | 上游历史 | `5b8c90d` 以 `-s ours` 接上 `upstream/main`：behind 0、ahead 84，文件树未变；此后 Sync fork 可正常用 |
 | 旧仓库 | `moc2216/BeanDesk-standalone-2026-11-29`，已归档只读 |
@@ -46,6 +46,7 @@ gh run list -R moc2216/BeanDesk --branch main --limit 3
 - **品牌**：蓝底奶白豆 + 向上账线的图标全套；macOS 托盘用黑色模板 `tray.png`（`.icon_as_template(true)`）；Windows 托盘用彩色 `tray-windows.png`。
 - **「关于」页与手册**：删除原作者博客入口，改为本项目特征 + Beancount 关系 + 手册致谢；原作者与 AGPL 信息放在手册首页首个 Callout。
 - **Windows x64**：Job Object 进程树、`.exe` 解析、NSIS 安装校验；移除 Windows 原生菜单栏；CI windows 作业含冻结引擎、restic、静默安装与安装目录内 `bean-check`/`restic version`。
+- **账套升级保护（#78 L1）**：升级/接管前，`policies/base` 中与新版预设不同的文件先备份为 `.vN.bak`，升级结果返回 `backedUp` 路径；设置页 toast + 连接日志提示。L2（不覆盖用户文件、写 `.preset-new`）仍待公开前完成。
 - **性能**：报表页与 Settings 懒加载；ECharts 按需注册（Charts chunk 1.15 MB → 664 KB）；拼音搜索延迟加载（TrialBalance chunk 296 KB → 9.5 KB）；首屏脚本约 703 KB（原 2.29 MB）；启动日志从 navigation start 计时。
 - **开源主页**：`README.md` 中文（三张合成账本截图）、`README.en.md` 英文、`README.zh-CN.md` 跳转页；已移除原作者 Release 徽章和赞助地址。
 - **官方 fork**：GitHub 页面显示 `forked from SuperDaniel-cn/BeanDesk`；`main` 已指向本分支内容；tag `snapshot/design-2026-11-28` 已推送。
@@ -236,7 +237,7 @@ make docs-sync           # 手册导出到 web/public/docs
 - **上游同步**：取决于上游质量。只取有价值的 bug 修复、安全修复、引擎改进和好思路；不盲目合并与现有设计冲突的改动。上游长期停更时，本 fork 按独立产品维护。
 - **主线优先级待定**：AI 自动记账 / 报表分析 / 合规政策包三条线，等实际使用一段时间后按真实痛点再定；在此之前不押注大功能。
 - **公开产品门槛**（未满足前不对外承诺）：
-  1. 修复 #78 的 `policies/base` 静默覆盖，并完成一次真实备份恢复演练；
+  1. 完成 #78 的 L2（当前 L1 已备份并提示，仍会覆盖），并完成一次真实备份恢复演练；
   2. macOS 签名/公证与 Windows 代码签名（或发布说明明确绕过方式）；
   3. 非技术用户能从安装走到第一张报表，不依赖命令行；
   4. 隐私、许可、支持范围的说明齐全。

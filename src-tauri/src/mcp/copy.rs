@@ -185,6 +185,7 @@ pub(crate) fn upgrade_written(
     files_empty: bool,
     adopted: bool,
     git_failed: bool,
+    backed_up: usize,
 ) -> String {
     let mut display = match (lang, files_empty, adopted) {
         (CardLang::En, true, _) => "Ledger skeleton is already current.".to_string(),
@@ -202,6 +203,17 @@ pub(crate) fn upgrade_written(
             "已成功升级账套结构。已补齐缺失的基线文件，未改动现有记账分录。".into()
         }
     };
+    if backed_up > 0 {
+        display.push(' ');
+        display.push_str(&match lang {
+            CardLang::En => format!(
+                "{backed_up} file(s) differed from the new preset; the old copies were saved as .v*.bak under policies/base."
+            ),
+            CardLang::ZhCn => format!(
+                "{backed_up} 个文件与新版预设不同，旧内容已备份为 policies/base 下的 .v*.bak 文件。"
+            ),
+        });
+    }
     if git_failed {
         display.push(' ');
         display.push_str(match lang {

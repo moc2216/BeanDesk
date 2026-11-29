@@ -5,7 +5,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::directory_from_connection;
 use crate::engine::resolve_engine;
-use crate::ledger_init::{SKELETON_VERSION, init_ledger_tree, inspect_ledger, upgrade_ledger_tree};
+use crate::ledger_init::{
+    BackupEntry, SKELETON_VERSION, init_ledger_tree, inspect_ledger, upgrade_ledger_tree,
+};
 use crate::policy_integrity::{Integrity, PolicyDb, PolicyStatus};
 use crate::supervisor::accepts_local_origin;
 
@@ -47,6 +49,7 @@ pub(crate) struct UpgradeBody {
     pub adopted: bool,
     pub directory: String,
     pub files: Vec<String>,
+    pub backed_up: Vec<BackupEntry>,
     pub version: u32,
     pub locale: String,
     pub warnings: Vec<String>,
@@ -261,6 +264,7 @@ pub(crate) fn upgrade_ledger_card(
                 adopted: false,
                 directory: directory.to_string_lossy().into_owned(),
                 files: Vec::new(),
+                backed_up: Vec::new(),
                 version: SKELETON_VERSION,
                 locale: locale.to_string(),
                 warnings: Vec::new(),
@@ -275,12 +279,14 @@ pub(crate) fn upgrade_ledger_card(
             report.written.is_empty(),
             report.adopted,
             !report.warnings.is_empty(),
+            report.backed_up.len(),
         ),
         UpgradeBody {
             written: !report.written.is_empty(),
             adopted: report.adopted,
             directory: directory.to_string_lossy().into_owned(),
             files: report.written,
+            backed_up: report.backed_up,
             version: report.version,
             locale: report.locale,
             warnings: report.warnings,

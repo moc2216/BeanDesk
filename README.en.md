@@ -75,7 +75,8 @@ Upstream already ships macOS, Windows, and Linux packages plus a Windows x64 ins
 - Bean-and-ledger app icon, tray icon, and About page
 - Original author and upstream repository placed prominently in the handbook
 - Bilingual handbook and secondary-development notes
-- 196 web tests and 153 Rust tests
+- Backs up changed `policies/base` files before a ledger upgrade and shows them in Settings
+- 196 web tests and 155 Rust tests
 - macOS and Windows CI; lazy-loaded report and settings pages
 
 ## Retained from the original project

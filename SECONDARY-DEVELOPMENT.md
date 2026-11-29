@@ -19,7 +19,8 @@ The original design notes, chapters and notices are left intact; this file and t
 | Windows | 移除未本地化原生菜单栏；彩色托盘；Job Object 进程树；`Ctrl +/-/0` 前端快捷键；CI Windows 静默安装校验 |
 | 显示 | 70%–250% 缩放，菜单/快捷键/设置页三处入口 |
 | 品牌 | 豆形应用图标、macOS 模板托盘、Beancount 中心「关于」页 |
-| 工程 | 196 项 Web 单测 + 153 项 Rust 单测；tsc/lint；手册构建与注入 |
+| 账套升级 | `policies/base` 改动过的文件在升级/接管前备份为 `.vN.bak`，设置页提示备份路径 |
+| 工程 | 196 项 Web 单测 + 155 项 Rust 单测；tsc/lint；手册构建与注入 |
 
 ## 文档位置 / Where to read
 
