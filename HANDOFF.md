@@ -18,7 +18,7 @@ gh run list -R moc2216/BeanDesk --branch main --limit 3
 | 仓库 | `~/dev/BeanDesk` |
 | 远端 | `origin` = `moc2216/BeanDesk`（官方 fork，公开）；`upstream` = `SuperDaniel-cn/BeanDesk` |
 | 默认分支 | `main`，与 `ui/report-refine-2026-11-28` 指向同一提交 |
-| 当前提交 | `09d5cfb`（2026-11-29，仅文档变更） |
+| 当前提交 | 以 `git log -1 main` 为准（2026-11-29 起 `main` 与分支同步） |
 | 版本 | `0.3.0`（`src-tauri/tauri.conf.json`、`web/package.json`、`src-tauri/Cargo.toml` 同步） |
 | identifier | `app.beandesk.desktop`（保留，沿用本机数据目录） |
 | 自动更新 | 已关闭，`plugins.updater = null`，无 endpoint / 公钥 |
@@ -202,6 +202,7 @@ make docs-sync           # 手册导出到 web/public/docs
 | 提交 | 内容 |
 |---|---|
 | `09d5cfb` | 交接文档记录官方 fork |
+| `3ba5d8a` | 交接文档改为可独立恢复（状态表、下一步、坑、文档地图） |
 | `fe4a45e` | 重写 fork 主页 + 三张合成账本截图 |
 | `9a319f6` | 记录 Mac 安装与启动耗时 |
 | `d214b76` | 记录 2026-11-29 暂停点 |
