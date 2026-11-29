@@ -28,7 +28,7 @@ gh run list -R moc2216/BeanDesk --branch main --limit 3
 | 上游历史 | `5b8c90d` 以 `-s ours` 接上 `upstream/main`：behind 0、ahead 84，文件树未变；此后 Sync fork 可正常用 |
 | 旧仓库 | `moc2216/BeanDesk-standalone-2026-11-29`，已归档只读 |
 | 全量备份 | `~/dev/BeanDesk-backups/BeanDesk-all-2026-11-29.bundle`（8.0 MB，`git bundle --all`） |
-| Mac 安装 | `/Applications/BeanDesk.app` 0.3.0，构建于 2026-11-29 00:07，含到 `363a04c` 的代码；之后的提交均只改文档与截图 |
+| Mac 安装 | `/Applications/BeanDesk.app` 0.3.0，构建于 2026-11-29 21:43，含 `5a9171b`（#78 L1）；旧包在 `~/.Trash/BeanDesk-before-policy-backup-2026-11-29.app` |
 
 > 注意：`/tmp` 里的旧备份已被系统清理；以 `~/dev/BeanDesk-backups/` 为准。
 
@@ -46,7 +46,7 @@ gh run list -R moc2216/BeanDesk --branch main --limit 3
 - **品牌**：蓝底奶白豆 + 向上账线的图标全套；macOS 托盘用黑色模板 `tray.png`（`.icon_as_template(true)`）；Windows 托盘用彩色 `tray-windows.png`。
 - **「关于」页与手册**：删除原作者博客入口，改为本项目特征 + Beancount 关系 + 手册致谢；原作者与 AGPL 信息放在手册首页首个 Callout。
 - **Windows x64**：Job Object 进程树、`.exe` 解析、NSIS 安装校验；移除 Windows 原生菜单栏；CI windows 作业含冻结引擎、restic、静默安装与安装目录内 `bean-check`/`restic version`。
-- **账套升级保护（#78 L1）**：升级/接管前，`policies/base` 中与新版预设不同的文件先备份为 `.vN.bak`，升级结果返回 `backedUp` 路径；设置页 toast + 连接日志提示。L2（不覆盖用户文件、写 `.preset-new`）仍待公开前完成。
+- **账套升级保护（#78 L1）**：升级/接管前，`policies/base` 中与新版预设不同的文件先备份为 `.vN.bak`，升级结果返回 `backedUp` 路径；设置页 toast + 连接日志提示，MCP `upgrade_ledger` 响应也带 `backedUp`。提交 `5a9171b`。L2（不覆盖用户文件、写 `.preset-new`）仍待公开前完成。
 - **性能**：报表页与 Settings 懒加载；ECharts 按需注册（Charts chunk 1.15 MB → 664 KB）；拼音搜索延迟加载（TrialBalance chunk 296 KB → 9.5 KB）；首屏脚本约 703 KB（原 2.29 MB）；启动日志从 navigation start 计时。
 - **开源主页**：`README.md` 中文（三张合成账本截图）、`README.en.md` 英文、`README.zh-CN.md` 跳转页；已移除原作者 Release 徽章和赞助地址。
 - **官方 fork**：GitHub 页面显示 `forked from SuperDaniel-cn/BeanDesk`；`main` 已指向本分支内容；tag `snapshot/design-2026-11-28` 已推送。
@@ -208,6 +208,7 @@ make docs-sync           # 手册导出到 web/public/docs
 
 | 提交 | 内容 |
 |---|---|
+| `5a9171b` | 账套升级前备份改动过的 `policies/base`（#78 L1） |
 | `09d5cfb` | 交接文档记录官方 fork |
 | `3ba5d8a` | 交接文档改为可独立恢复（状态表、下一步、坑、文档地图） |
 | `fe4a45e` | 重写 fork 主页 + 三张合成账本截图 |
