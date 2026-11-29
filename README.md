@@ -5,6 +5,8 @@
 
 > 本地优先的 Beancount 桌面工作台，面向个人、独立创作者与一人公司。
 
+**下载安装包：[Releases v0.3.0](https://github.com/moc2216/BeanDesk/releases/tag/v0.3.0)**（macOS Apple Silicon / Windows x64；未签名，首次打开需手动放行）
+
 简体中文 | [English](README.en.md)
 
 ## 来源与关系

@@ -22,8 +22,9 @@ gh run list -R moc2216/BeanDesk --branch main --limit 3
 | 版本 | `0.3.0`（`src-tauri/tauri.conf.json`、`web/package.json`、`src-tauri/Cargo.toml` 同步） |
 | identifier | `app.beandesk.desktop`（保留，沿用本机数据目录） |
 | 自动更新 | 已关闭，`plugins.updater = null`，无 endpoint / 公钥 |
-| 最近全绿 CI | run `46167548646`：web / rust / docs / windows 全 success |
+| 最近全绿 CI | run `46259480897`（`ec7068a`）：web / rust / docs / windows 全 success |
 | 测试基线 | Web `196 pass / 0 fail`（26 文件，543 expect）；Rust `153 passed`（本机） |
+| 已发布 | `v0.3.0`（2026-11-29）：https://github.com/moc2216/BeanDesk/releases/tag/v0.3.0 |
 | 旧仓库 | `moc2216/BeanDesk-standalone-2026-11-29`，已归档只读 |
 | 全量备份 | `~/dev/BeanDesk-backups/BeanDesk-all-2026-11-29.bundle`（8.0 MB，`git bundle --all`） |
 | Mac 安装 | `/Applications/BeanDesk.app` 0.3.0，构建于 2026-11-29 00:07，含到 `363a04c` 的代码；之后的提交均只改文档与截图 |
@@ -52,7 +53,7 @@ gh run list -R moc2216/BeanDesk --branch main --limit 3
 
 1. Windows 实机验收（托盘、单实例、焦点、控制台闪烁、文件占用、备份恢复、卸载）。
 2. P0-3 财务页面六态回归测试。
-3. 正式发布 v0.3.0（tag、Release、产物哈希、源码入口）。
+3. ~~正式发布 v0.3.0~~：已于 2026-11-29 完成，见 2.3。
 4. P1：PR 模板验收标准、Playwright 冒烟、上游同步演练、变更同批双语文档。
 5. 清理项：41 条 lint warning（0 error）、依赖补丁未升级、安装包未签名。
 
@@ -88,13 +89,17 @@ gh run download 46167548646 -R moc2216/BeanDesk -n BeanDesk-windows-x64 -D ~/Dow
 
 完成标准：六态各有断言；把修复回退时用例必须失败；KPI、警告、储蓄率与主表口径一致。
 
-### 2.3 发布 v0.3.0
+### 2.3 发布 v0.3.0（已完成，2026-11-29）
 
-1. 确认 Windows 实机验收通过。
-2. 打附注 tag：`git tag -a v0.3.0 -m "BeanDesk 0.3.0"`；三处版本号一致。
-3. 用 CI 产物建 draft Release：macOS `.app`/`.dmg`、Windows `*_x64-setup.exe`；记录每个文件的 SHA-256。
-4. Release 说明写明：未签名（SmartScreen / Gatekeeper 提示）、首次安装需联网装 WebView2、AGPL-3.0、对应源码 commit 与构建脚本入口。
-5. 确认 `createUpdaterArtifacts=false`，产物和配置里没有更新清单/端点/密钥。
+- Release：https://github.com/moc2216/BeanDesk/releases/tag/v0.3.0
+- Tag：`v0.3.0` → `ec7068a`（附注标签）；`main` 后续文档提交可以领先于 tag，功能代码不变。
+- 产物：
+  - `BeanDesk_0.3.0_aarch64.dmg`（69,278,255 B）SHA-256 `1cc01f06feac170f10faf0a03d6b230ec0f940cc1aec5f24c249098ba37ce24b`；本机构建，ad-hoc 签名，未公证。
+  - `BeanDesk_0.3.0_x64-setup.exe`（45,288,040 B）SHA-256 `c9c1328ac4cd856da7199bb74aab7dde8b4294792f83235d717146109e0d203d`；来自 CI run `46259480897` 的 artifact。
+- 已下载回读校验：两个文件的 SHA-256 与上传前一致；Release 页面 HTTP 200。
+- macOS 构建方式：`bunx @tauri-apps/cli build --bundles app`，再用 `hdiutil create -srcfolder <stage> -format UDZO` 打包（Tauri 自带 dmg 打包在本机曾挂起）。
+- 发布说明已写明未签名绕过方式、无自动更新、AGPL 源码入口、不含 Intel Mac / Linux 构建。
+- 后续发新版：升三处版本号 → 打新 tag → 同法构建/取 CI 产物 → `gh release create`。
 
 ### 2.4 P1（发布后两周）
 
@@ -194,7 +199,7 @@ make docs-sync           # 手册导出到 web/public/docs
 ## 9. 需要用户拍板 / 输入
 
 - **Windows 实机结果**：用户在两台机器上体验，托盘图标、菜单栏、单实例、文件占用提示是否已符合预期。
-- **发布方式**：是否现在发 v0.3.0；是否购买 Apple Developer 做签名/公证（当前未签名，用户需手动绕过 Gatekeeper）。
+- **签名/公证**：v0.3.0 未签名已发布；是否购买 Apple Developer（99 美元/年）为后续版本做签名与公证。
 - **分支保留**：`ui/report-refine-2026-11-28` 与 `main` 内容相同；确认后可删除远端分支，只留 `main`。
 
 ## 10. 变更时间线（近期）

@@ -5,6 +5,8 @@
 
 > A local-first Beancount desktop workbench for individuals, independent creators, and one-person companies.
 
+**Download: [Releases v0.3.0](https://github.com/moc2216/BeanDesk/releases/tag/v0.3.0)** (macOS Apple Silicon / Windows x64; unsigned, first launch needs a manual override)
+
 [简体中文](README.md) | English
 
 ## Origin and relationship
