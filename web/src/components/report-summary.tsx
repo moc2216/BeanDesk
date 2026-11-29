@@ -21,6 +21,7 @@ export function ReportSummary({ cells }: { cells: SummaryCell[] }) {
           <div
             className={cn(
               'mt-2 text-[34px] leading-10 font-semibold tracking-tight tabular-nums',
+              !cell.tone && 'text-heading',
               cell.tone === 'positive' && 'text-positive',
               cell.tone === 'negative' && 'text-destructive',
             )}

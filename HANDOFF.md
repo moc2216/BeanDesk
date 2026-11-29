@@ -36,7 +36,7 @@ gh run list -R moc2216/BeanDesk --branch main --limit 3
 
 **已完成并验证**
 
-- **设计体系**：暖白画布 `#FAFAF8`、等明度数据色、报表摘要带 + 右栏、12px 圆角、树图图例；ADR 0007。
+- **设计体系**：暖白画布 `#FAFAF8`、等明度数据色、报表摘要带 + 右栏、12px 圆角、树图图例；标题/KPI 使用 `--heading: #0c0f14`，正文保持 `#1d1d1f`；ADR 0007。
 - **会计期间**：先选后应用、顶栏四图标、`FilterX` 清除、切换保留旧值直到新数据到达。
 - **图表可读性**：分类色按 `assetClass:*` / `expense:*` 键绑定，不随期间换色；空态/失败态/真零分开。
 - **金额精度**：`formatCurrency` 对 BTC/ETH 最多 8 位，USDT/USDC 2 位；单测覆盖。

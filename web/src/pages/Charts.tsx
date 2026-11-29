@@ -573,7 +573,7 @@ export function Charts() {
         {kpiItems.map((item) => (
           <div key={item.label} className="density-card rounded-2xl border border-border bg-card p-5">
             <div className="text-xs text-muted-foreground">{item.label}</div>
-            <div className="mt-2 text-[34px] leading-10 font-semibold tracking-tight tabular-nums">
+            <div className="mt-2 text-[34px] leading-10 font-semibold tracking-tight tabular-nums text-heading">
               {item.value ?? '—'}
             </div>
             {failed ? (

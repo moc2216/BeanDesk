@@ -40,6 +40,7 @@
     --color-card-foreground: var(--card-foreground);
     --color-card: var(--card);
     --color-foreground: var(--foreground);
+    --color-heading: var(--heading);
     --color-background: var(--background);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
@@ -53,6 +54,7 @@
 :root {
     --background: #fafaf8;
     --foreground: #1d1d1f;
+    --heading: #0c0f14;
     --card: #ffffff;
     --card-foreground: #1d1d1f;
     --popover: #ffffff;
@@ -90,6 +92,7 @@
 .dark {
     --background: #161617;
     --foreground: #f5f5f7;
+    --heading: #f5f5f7;
     --card: #1f1f21;
     --card-foreground: #f5f5f7;
     --popover: #232325;
@@ -129,6 +132,9 @@
     }
   body {
     @apply bg-background text-foreground;
+    }
+  h1, h2, h3 {
+    color: var(--heading);
     }
   html {
     @apply font-sans;
