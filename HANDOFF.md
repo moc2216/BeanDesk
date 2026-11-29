@@ -25,6 +25,7 @@ gh run list -R moc2216/BeanDesk --branch main --limit 3
 | 最近全绿 CI | run `46259480897`（`ec7068a`）：web / rust / docs / windows 全 success |
 | 测试基线 | Web `196 pass / 0 fail`（26 文件，543 expect）；Rust `153 passed`（本机） |
 | 已发布 | `v0.3.0`（2026-11-29）：https://github.com/moc2216/BeanDesk/releases/tag/v0.3.0 |
+| 上游历史 | `5b8c90d` 以 `-s ours` 接上 `upstream/main`：behind 0、ahead 84，文件树未变；此后 Sync fork 可正常用 |
 | 旧仓库 | `moc2216/BeanDesk-standalone-2026-11-29`，已归档只读 |
 | 全量备份 | `~/dev/BeanDesk-backups/BeanDesk-all-2026-11-29.bundle`（8.0 MB，`git bundle --all`） |
 | Mac 安装 | `/Applications/BeanDesk.app` 0.3.0，构建于 2026-11-29 00:07，含到 `363a04c` 的代码；之后的提交均只改文档与截图 |

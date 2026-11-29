@@ -21,16 +21,18 @@
 
 ## 这个分支主要做了什么
 
-原项目的本地账本、Fava 报表、凭证、查询和备份能力保持不变。本分支集中补齐三件事：**Windows 支持、报表阅读体验、界面可读性**。
+原项目的本地账本、Fava 报表、凭证、查询和备份能力保持不变。本分支集中补齐三件事：**Windows 桌面体验修复、报表阅读体验、界面可读性**。
 
 ![BeanDesk 总览：试算平衡表与经营数据](./docs/images/readme/overview.png)
 
-### Windows x64 支持
+### Windows 桌面体验修复
 
-- macOS 与 Windows 双平台
-- Windows 使用 NSIS 安装包，支持托盘、单实例、无控制台启动
-- 处理盘符、UNC 路径和 Windows 子进程生命周期
-- CI 在 Windows 上构建安装包，并做静默安装与内置引擎校验
+上游已提供 macOS / Windows / Linux 多平台打包与 Windows x64 安装包。本分支在此基础上修复 Windows 实机问题：
+
+- 移除未本地化的原生菜单栏（File/Edit/View/Window/Help）；macOS 保留本地化「显示」缩放菜单
+- 托盘改用彩色豆图标，避免灰底灰豆；`Ctrl + / - / 0` 由前端处理
+- 新增 Job Object 进程树管理，退出时只结束本次会话拉起的引擎
+- CI 增加 Windows 作业：构建安装包、静默安装，并校验安装目录内的内置引擎与 restic
 
 ### 报表阅读体验
 

@@ -16,7 +16,10 @@ The original design notes, chapters and notices are left intact; this file and t
 | 界面 | 统一表格样式与字号；舒适/紧凑密度；轴字与树图标签对比度；减少动效 |
 | 无障碍 | 期间弹窗焦点锁定；图表明细可键盘读取；手册 Esc 关闭 |
 | 投资组合 | 目标占比、快速全选/清空、独立区块 |
-| 工程 | 191 项单元测试；tsc/lint；手册构建与注入 |
+| Windows | 移除未本地化原生菜单栏；彩色托盘；Job Object 进程树；`Ctrl +/-/0` 前端快捷键；CI Windows 静默安装校验 |
+| 显示 | 70%–250% 缩放，菜单/快捷键/设置页三处入口 |
+| 品牌 | 豆形应用图标、macOS 模板托盘、Beancount 中心「关于」页 |
+| 工程 | 196 项 Web 单测 + 153 项 Rust 单测；tsc/lint；手册构建与注入 |
 
 ## 文档位置 / Where to read
 

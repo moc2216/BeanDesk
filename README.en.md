@@ -21,16 +21,18 @@ This project is a derivative of [SuperDaniel-cn/BeanDesk](https://github.com/Sup
 
 ## What this branch changes
 
-The local ledger, Fava reports, documents, query console, and backup workflow from the original project remain intact. This branch focuses on three areas: **Windows support, report reading experience, and interface legibility**.
+The local ledger, Fava reports, documents, query console, and backup workflow from the original project remain intact. This branch focuses on three areas: **Windows desktop fixes, report reading experience, and interface legibility**.
 
 ![BeanDesk overview: trial balance and operating data](./docs/images/readme/overview.png)
 
-### Windows x64 support
+### Windows desktop fixes
 
-- macOS and Windows from one codebase
-- NSIS installer with tray, single-instance behavior, and no-console launch
-- Drive-letter, UNC-path, and Windows child-process handling
-- Windows CI builds the installer and verifies a silent install with the bundled engine
+Upstream already ships macOS, Windows, and Linux packages plus a Windows x64 installer. This branch fixes the Windows-specific issues found on real hardware:
+
+- Removed the unlocalized native menu bar (File/Edit/View/Window/Help); macOS keeps a localized View/zoom menu
+- Full-color tray icon so it stays visible on grey taskbars; `Ctrl + / - / 0` handled in the frontend
+- Added Job Object process-tree management so exit stops only the engine this session started
+- Added a Windows CI job that builds the installer, performs a silent install, and verifies the bundled engine and restic
 
 ### Report reading experience
 
