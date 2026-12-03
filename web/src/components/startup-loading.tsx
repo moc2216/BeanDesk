@@ -6,18 +6,20 @@ import { BrandMark } from '@/components/brand-mark'
 import { useDesktop } from '@/components/desktop-gate'
 import { Spinner } from '@/components/ui/spinner'
 import { useI18n } from '@/i18n'
-import { fetchTrialBalance } from '@/lib/api'
+import { fetchBalanceSheet } from '@/lib/api'
 import { useTimeFilter } from '@/lib/time-context'
 
 export function useStartupScreen(): boolean {
   const desktop = useDesktop()
   const { pathname } = useLocation()
-  const { timeFilter } = useTimeFilter()
+  const { timeFilter, isAllTime } = useTimeFilter()
+  const time = isAllTime ? undefined : timeFilter
   const opened = useRef(false)
 
+  // The overview is the landing page, so wait for the figures it shows first.
   const firstPage = useQuery({
-    queryKey: ['trial-balance', timeFilter],
-    queryFn: ({ signal }) => fetchTrialBalance(timeFilter, signal),
+    queryKey: ['charts-balance', time],
+    queryFn: ({ signal }) => fetchBalanceSheet(time, signal),
     enabled: desktop.status === 'ready' && pathname === '/',
   })
 

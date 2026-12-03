@@ -36,11 +36,11 @@ export const REPORT_PAGES: Array<{
   icon: ComponentType<{ className?: string }>
   Page: ComponentType
 }> = [
-  { path: '/', key: 'trialBalance.title', icon: Scale, Page: TrialBalance },
+  { path: '/', key: 'charts.title', icon: ChartPie, Page: Charts },
+  { path: '/trial-balance', key: 'trialBalance.title', icon: Scale, Page: TrialBalance },
   { path: '/balance-sheet', key: 'balanceSheet.title', icon: Landmark, Page: BalanceSheet },
   { path: '/income-statement', key: 'income.title', icon: FileSpreadsheet, Page: IncomeStatement },
   { path: '/cash-flow', key: 'cashFlow.title', icon: Banknote, Page: CashFlow },
-  { path: '/charts', key: 'charts.title', icon: ChartPie, Page: Charts },
   { path: '/journal', key: 'journal.title', icon: BookOpen, Page: Journal },
   { path: '/documents', key: 'documents.title', navKey: 'documents.nav', icon: Archive, Page: Documents },
   { path: '/query', key: 'query.title', icon: Terminal, Page: QueryPlayground },

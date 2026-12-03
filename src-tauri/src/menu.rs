@@ -4,10 +4,10 @@ use tauri::{AppHandle, Wry};
 /// Report pages in the same order as `web/src/app-pages.ts`.
 pub(crate) const REPORT_PATHS: [&str; 8] = [
     "/",
+    "/trial-balance",
     "/balance-sheet",
     "/income-statement",
     "/cash-flow",
-    "/charts",
     "/journal",
     "/documents",
     "/query",
@@ -40,11 +40,11 @@ fn labels(locales: &[String]) -> Labels {
             settings: "设置…",
             reports: "报表",
             pages: [
+                "总览",
                 "试算平衡表",
                 "资产负债表",
                 "利润表",
                 "现金流量表",
-                "总览",
                 "日记账",
                 "凭证",
                 "BQL 查询",
@@ -60,11 +60,11 @@ fn labels(locales: &[String]) -> Labels {
             settings: "Settings…",
             reports: "Reports",
             pages: [
+                "Overview",
                 "Trial Balance",
                 "Balance Sheet",
                 "Income Statement",
                 "Cash Flow",
-                "Overview",
                 "Journal",
                 "Documents",
                 "BQL Query",
