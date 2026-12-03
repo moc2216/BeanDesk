@@ -179,6 +179,8 @@ make docs-sync           # 手册导出到 web/public/docs
 12. **`main` 曾被强制更新**：旧克隆要 `git fetch && git reset --hard origin/main`，不要直接 merge 旧 `main`。
 13. **fork 的 PR 目标**：在 fork 内开 PR 默认目标是自己的 `main`；要贡献上游需手动把 base 切到 `SuperDaniel-cn/BeanDesk`。
 14. **Codex CLI**：本机需 0.172+ 才有 gpt-6.2 元数据；旧版会 warning 并退化。
+15. **一个 tag 只留一条 Release**：2026-12-04 删掉了一个同 tag（`v0.3.0`）的草稿——9 个附件、702 MB、零下载，但一旦误点 Publish 就会和正式版撞成「一个 tag 两个入口」。打包失败就地重来，发布后要改就编辑原发布（换附件/改说明），不要再建同 tag 的第二条。
+16. **平台条件编译**：`src-tauri/src/menu.rs` 只在 `cfg(all(desktop, not(target_os = "windows")))` 下编译。任何被两边共用的常量（如报表路径）必须放平台无关模块（`src-tauri/src/reports.rs`），否则 Windows job 报 `E0433: cannot find module menu`——macOS 本地完全看不出来。改完 Rust 别只看 `cargo check`，等 CI 的 `windows` job 绿了再发版。
 
 ## 7. 验证方法（可复用）
 
