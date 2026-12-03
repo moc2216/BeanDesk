@@ -614,6 +614,8 @@ export const en = {
   },
 
   journal: {
+    resizeColumn: 'Resize the {column} column',
+    resizeHint: 'Drag to resize, double-click to reset, arrow keys to nudge',
     newestFirst: 'Newest first',
     oldestFirst: 'Oldest first',
     emptyFilteredTitle: 'No matching entries',

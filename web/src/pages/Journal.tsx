@@ -54,6 +54,7 @@ import {
   type TransactionEntry,
 } from '@/lib/api'
 import { useAccountDisplay } from '@/lib/account-display'
+import { useColumnWidths } from '@/lib/column-widths'
 import { explainFavaError } from '@/lib/fava-error'
 import { favaClient } from '@/lib/fava-client'
 import {
@@ -66,6 +67,32 @@ import { useTimeFilter } from '@/lib/time-context'
 import { useI18n } from '@/i18n'
 import { formatPeriodLabel } from '@/lib/period-label'
 import { cn } from '@/lib/utils'
+
+/** Percentages, so the table keeps filling its container while columns move. */
+const JOURNAL_COLUMNS = [9, 13, 21, 26, 26, 5]
+
+function ResizeHandle({
+  index,
+  label,
+  columns,
+}: {
+  index: number
+  label: string
+  columns: ReturnType<typeof useColumnWidths>
+}) {
+  const { t } = useI18n()
+  return (
+    <button
+      type="button"
+      aria-label={t('journal.resizeColumn', { column: label })}
+      title={t('journal.resizeHint')}
+      onPointerDown={columns.onPointerDown(index)}
+      onKeyDown={columns.onKeyDown(index)}
+      onDoubleClick={() => columns.reset(index)}
+      className="absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize touch-none select-none rounded-sm hover:bg-border focus-visible:bg-primary/50 focus-visible:outline-none"
+    />
+  )
+}
 
 export function Journal() {
   const { t } = useI18n()
@@ -81,6 +108,7 @@ export function Journal() {
   const [selectedAccountFilter, setSelectedAccountFilter] = useState<string>(urlAccount)
   const [selectedTx, setSelectedTx] = useState<TransactionEntry | null>(null)
   const [dateAsc, setDateAsc] = useState(false)
+  const columns = useColumnWidths('journal', JOURNAL_COLUMNS)
 
   // Sync state if URL search params change
   useEffect(() => {
@@ -332,16 +360,34 @@ export function Journal() {
 
               <div className="hidden sm:block">
                 <Table className="table-fixed">
+                  <colgroup>
+                    {columns.widths.map((width, index) => (
+                      <col key={index} style={{ width: `${width}%` }} />
+                    ))}
+                  </colgroup>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-28">{t('journal.date')}</TableHead>
-                      <TableHead className="w-40">{t('journal.payee')}</TableHead>
-                      <TableHead>{t('journal.narration')}</TableHead>
-                      <TableHead className="w-[26%] text-right">{t('journal.debit')}</TableHead>
-                      <TableHead className="w-[26%] border-l text-right">
-                        {t('journal.credit')}
+                      <TableHead className="relative">
+                        {t('journal.date')}
+                        <ResizeHandle index={0} label={t('journal.date')} columns={columns} />
                       </TableHead>
-                      <TableHead className="w-16 text-center">{t('journal.document')}</TableHead>
+                      <TableHead className="relative">
+                        {t('journal.payee')}
+                        <ResizeHandle index={1} label={t('journal.payee')} columns={columns} />
+                      </TableHead>
+                      <TableHead className="relative">
+                        {t('journal.narration')}
+                        <ResizeHandle index={2} label={t('journal.narration')} columns={columns} />
+                      </TableHead>
+                      <TableHead className="relative text-right">
+                        {t('journal.debit')}
+                        <ResizeHandle index={3} label={t('journal.debit')} columns={columns} />
+                      </TableHead>
+                      <TableHead className="relative border-l text-right">
+                        {t('journal.credit')}
+                        <ResizeHandle index={4} label={t('journal.credit')} columns={columns} />
+                      </TableHead>
+                      <TableHead className="text-center">{t('journal.document')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>

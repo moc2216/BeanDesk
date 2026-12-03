@@ -601,6 +601,8 @@ export const zhCN = {
   },
 
   journal: {
+    resizeColumn: '调整「{column}」列宽',
+    resizeHint: '拖动调整列宽，双击恢复，方向键微调',
     newestFirst: '最新在前',
     oldestFirst: '最早在前',
     emptyFilteredTitle: '没有匹配的记录',
