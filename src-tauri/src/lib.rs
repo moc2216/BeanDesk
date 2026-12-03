@@ -7,6 +7,7 @@ mod mcp;
 #[cfg(all(desktop, not(target_os = "windows")))]
 mod menu;
 mod policy_integrity;
+mod reports;
 mod process;
 mod supervisor;
 #[cfg(desktop)]
@@ -124,7 +125,7 @@ pub fn run() {
                 .strip_prefix("nav_")
                 .and_then(|rest| rest.parse::<usize>().ok())
             {
-                if let Some(path) = menu::REPORT_PATHS.get(index) {
+                if let Some(path) = reports::REPORT_PATHS.get(index) {
                     let _ = app.emit("navigate", *path);
                 }
                 return;

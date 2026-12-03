@@ -1,17 +1,7 @@
 use tauri::menu::{IsMenuItem, Menu, MenuItemBuilder, MenuItemKind, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Wry};
 
-/// Report pages in the same order as `web/src/app-pages.ts`.
-pub(crate) const REPORT_PATHS: [&str; 8] = [
-    "/",
-    "/trial-balance",
-    "/balance-sheet",
-    "/income-statement",
-    "/cash-flow",
-    "/journal",
-    "/documents",
-    "/query",
-];
+use crate::reports::REPORT_PATHS;
 
 struct Labels {
     view: &'static str,
