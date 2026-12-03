@@ -250,6 +250,8 @@ export const zhCN = {
     compositionHint: '金额最大的五个类别按月堆叠，其余归入其他。',
     topPayees: '支出对象排行',
     topPayeesHint: '按收款方汇总的历史支出，取前十二名。',
+    tableCategory: '类别',
+    tableAmount: '金额',
     otherLabel: '其他',
     otherBuckets: '其他（{count} 类）',
     noSeries: '还没有可绘制的数据。',

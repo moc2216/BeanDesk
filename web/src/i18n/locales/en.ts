@@ -247,6 +247,8 @@ export const en = {
     compositionHint: 'The five largest classes, stacked. Everything else is grouped as Other.',
     topPayees: 'Top payees',
     topPayeesHint: 'Largest total spending per payee, all time.',
+    tableCategory: 'Category',
+    tableAmount: 'Amount',
     otherLabel: 'Other',
     otherBuckets: 'Other ({count})',
     noSeries: 'No data recorded yet.',

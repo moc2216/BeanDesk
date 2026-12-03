@@ -1,3 +1,4 @@
+import { isTauri } from '@tauri-apps/api/core'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export type Theme = 'dark' | 'light' | 'system'
@@ -30,8 +31,9 @@ export function ThemeProvider({
   defaultTheme?: Theme
   storageKey?: string
 }) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
+  const systemOnly = isTauri() && /Mac/.test(navigator.userAgent)
+  const [theme, setTheme] = useState<Theme>(() =>
+    systemOnly ? 'system' : (localStorage.getItem(storageKey) as Theme) || defaultTheme,
   )
   const [isDark, setIsDark] = useState(() => isDarkTheme(theme))
 
@@ -58,8 +60,9 @@ export function ThemeProvider({
   const value = {
     theme,
     setTheme: (newTheme: Theme) => {
-      localStorage.setItem(storageKey, newTheme)
-      setTheme(newTheme)
+      const next = systemOnly ? 'system' : newTheme
+      localStorage.setItem(storageKey, next)
+      setTheme(next)
     },
     isDark,
   }

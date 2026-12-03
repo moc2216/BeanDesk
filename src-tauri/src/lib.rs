@@ -119,6 +119,10 @@ pub fn run() {
                 "ui_zoom_in" => "in",
                 "ui_zoom_out" => "out",
                 "ui_zoom_reset" => "reset",
+                "open_settings" => {
+                    let _ = app.emit("open-settings", ());
+                    return;
+                }
                 _ => return,
             };
             let _ = app.emit("ui-zoom", action);

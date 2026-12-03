@@ -119,7 +119,62 @@ function ChartFrame({
   )
 }
 
-function Pie({ items, top, label, currency }: { items: Array<{ name: string; value: number; color?: string }>; top: number; label: string; currency: string }) {
+function ChartDetails({
+  caption,
+  columns,
+  rows,
+}: {
+  caption: string
+  columns: string[]
+  rows: string[][]
+}) {
+  const { t } = useI18n()
+  return (
+    <details className="mt-2 text-xs text-muted-foreground">
+      <summary className="cursor-pointer select-none">{t('charts.details')}</summary>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full border-collapse">
+          <caption className="sr-only">{caption}</caption>
+          <thead>
+            <tr>
+              {columns.map((column, index) => (
+                <th
+                  key={column}
+                  scope="col"
+                  className={cn(
+                    'border-b border-border/60 py-1 font-medium',
+                    index === 0 ? 'text-left' : 'text-right',
+                  )}
+                >
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {row.map((cell, cellIndex) => (
+                  <td
+                    key={cellIndex}
+                    className={cn(
+                      'border-b border-border/40 py-1',
+                      cellIndex === 0 ? 'text-left' : 'text-right tabular-nums',
+                    )}
+                  >
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )
+}
+
+function Pie({ items, top, label, ariaLabel, currency }: { items: Array<{ name: string; value: number; color?: string }>; top: number; label: string; ariaLabel: string; currency: string }) {
   const { formatCurrency } = useI18n()
   const { isDark } = useTheme()
   const labelColor = isDark ? '#c4c4cc' : '#52525b'
@@ -140,7 +195,7 @@ function Pie({ items, top, label, currency }: { items: Array<{ name: string; val
           type: 'pie',
           radius: ['58%', '82%'],
           itemStyle: { borderWidth: 3, borderColor: 'transparent' },
-          label: { fontSize: 10, color: labelColor, formatter: '{b} {d}%' },
+          label: { fontSize: 11, color: labelColor, formatter: '{b} {d}%' },
           labelLayout: { hideOverlap: true },
           data: items.map((item) => {
             const show = pieTotal > 0 && item.value / pieTotal >= 0.04
@@ -164,10 +219,10 @@ function Pie({ items, top, label, currency }: { items: Array<{ name: string; val
     }),
     [items, top, label, currency, formatCurrency, labelColor, strongColor],
   )
-  return <Chart option={option} height={260} />
+  return <Chart option={option} height={260} label={ariaLabel} />
 }
 
-function Treemap({ nodes, currency }: { nodes: AccountNode[]; currency: string }) {
+function Treemap({ nodes, currency, ariaLabel }: { nodes: AccountNode[]; currency: string; ariaLabel: string }) {
   const { formatCurrency } = useI18n()
   const { format: formatAccount } = useAccountDisplay()
   const { isDark } = useTheme()
@@ -234,7 +289,7 @@ function Treemap({ nodes, currency }: { nodes: AccountNode[]; currency: string }
           )
         })}
       </div>
-      <Chart option={option} height={240} />
+      <Chart option={option} height={240} label={ariaLabel} />
     </div>
   )
 }
@@ -416,7 +471,7 @@ export function Charts() {
           markLine: {
             silent: true,
             symbol: 'none',
-            label: { fontSize: 10, formatter: (params) => Number(params.value).toFixed(0) + '%' },
+            label: { fontSize: 11, formatter: (params) => Number(params.value).toFixed(0) + '%' },
             data: [{ type: 'average', lineStyle: { type: 'dashed', opacity: 0.6 } }],
           },
         },
@@ -430,7 +485,7 @@ export function Charts() {
     () => ({
       color: PALETTE,
       grid: { left: 68, right: 20, top: 52, bottom: 24 },
-      legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 10 }, type: 'scroll' },
+      legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 11 }, type: 'scroll' },
       tooltip: { ...tooltipStyle, trigger: 'axis', valueFormatter: (value) => money(Number(value)) },
       xAxis: axisX(composition?.points.map((point) => point.label) ?? []),
       yAxis: axisY((value) => compact.format(value)),
@@ -466,7 +521,7 @@ export function Charts() {
         data: payees.map((payee) => payee.name).reverse(),
         axisTick: { show: false },
         axisLabel: {
-          fontSize: 10,
+          fontSize: 11,
           formatter: (name: string) => (name.length > 12 ? name.slice(0, 12) + '…' : name),
         },
       },
@@ -601,7 +656,18 @@ export function Charts() {
             ) : netWorth.length === 0 ? (
               <p className="text-xs text-muted-foreground">{t('charts.noSeries')}</p>
             ) : (
-              <Chart option={netWorthOption} />
+              <Chart
+                option={netWorthOption}
+                label={t('charts.netWorthTrend')}
+                summary={t('charts.netWorthTrendHint')}
+                details={
+                  <ChartDetails
+                    caption={t('charts.netWorthTrend')}
+                    columns={[t('time.month'), t('charts.tableAmount')]}
+                    rows={netWorth.map((point) => [point.label, money(point.value)])}
+                  />
+                }
+              />
             )}
           </ChartFrame>
 
@@ -646,6 +712,7 @@ export function Charts() {
                   items={allocation.items}
                   top={allocation.top}
                   label={t('charts.topShare')}
+                  ariaLabel={t('charts.allocation')}
                   currency={currency}
                 />
                 <p className="text-xs text-muted-foreground">
@@ -683,7 +750,11 @@ export function Charts() {
           <ChartFrame title={t('charts.spending')} hint={t('charts.spendingHint')}>
                                 {visible(expenses?.children ?? []).length > 0 ? (
               <>
-                <Treemap nodes={expenses?.children ?? []} currency={currency} />
+                <Treemap
+                  nodes={expenses?.children ?? []}
+                  currency={currency}
+                  ariaLabel={t('charts.spending')}
+                />
                 <details className="mt-2 text-xs text-muted-foreground">
                   <summary className="cursor-pointer select-none">{t('charts.details')}</summary>
                   <ul className="mt-2 grid gap-1">
@@ -757,7 +828,28 @@ export function Charts() {
             ) : cashflow.length === 0 ? (
               <p className="text-xs text-muted-foreground">{t('charts.noSeries')}</p>
             ) : (
-              <Chart option={cashflowOption} />
+              <Chart
+                option={cashflowOption}
+                label={t('charts.monthlyFlows')}
+                summary={t('charts.monthlyFlowsHint')}
+                details={
+                  <ChartDetails
+                    caption={t('charts.monthlyFlows')}
+                    columns={[
+                      t('time.month'),
+                      t('charts.income'),
+                      t('charts.expense'),
+                      t('charts.left'),
+                    ]}
+                    rows={cashflow.map((point) => [
+                      point.label,
+                      money(point.income),
+                      money(point.expense),
+                      money(point.left),
+                    ])}
+                  />
+                }
+              />
             )}
           </ChartFrame>
 
@@ -767,7 +859,21 @@ export function Charts() {
             ) : savings.length === 0 ? (
               <p className="text-xs text-muted-foreground">{t('charts.noSeries')}</p>
             ) : (
-              <Chart option={savingsOption} />
+              <Chart
+                option={savingsOption}
+                label={t('charts.savingsTrend')}
+                summary={t('charts.savingsTrendHint')}
+                details={
+                  <ChartDetails
+                    caption={t('charts.savingsTrend')}
+                    columns={[t('time.month'), t('charts.savingsRate')]}
+                    rows={savings.map((point) => [
+                      point.label,
+                      point.value == null ? '—' : (point.value * 100).toFixed(1) + '%',
+                    ])}
+                  />
+                }
+              />
             )}
           </ChartFrame>
 
@@ -781,7 +887,25 @@ export function Charts() {
             ) : (composition?.points.length ?? 0) === 0 ? (
               <p className="text-xs text-muted-foreground">{t('charts.noSeries')}</p>
             ) : (
-              <Chart option={compositionOption} height={280} />
+              <Chart
+                option={compositionOption}
+                height={280}
+                label={t('charts.composition')}
+                summary={t('charts.compositionHint')}
+                details={
+                  <ChartDetails
+                    caption={t('charts.composition')}
+                    columns={[
+                      t('time.month'),
+                      ...(composition?.categories ?? []).map((name) => formatAccount(name)),
+                    ]}
+                    rows={(composition?.points ?? []).map((point) => [
+                      point.label,
+                      ...point.values.map((value) => money(value)),
+                    ])}
+                  />
+                }
+              />
             )}
           </ChartFrame>
 
@@ -791,12 +915,40 @@ export function Charts() {
             ) : payees.length === 0 ? (
               <p className="text-xs text-muted-foreground">{t('charts.noSeries')}</p>
             ) : (
-              <Chart option={payeeOption} height={280} />
+              <Chart
+                option={payeeOption}
+                height={280}
+                label={t('charts.topPayees')}
+                summary={t('charts.topPayeesHint')}
+                details={
+                  <ChartDetails
+                    caption={t('charts.topPayees')}
+                    columns={[t('journal.payee'), t('charts.tableAmount')]}
+                    rows={payees.map((payee) => [payee.name, money(payee.value)])}
+                  />
+                }
+              />
             )}
           </ChartFrame>
 
           <ChartFrame title={t('charts.flows')} hint={t('charts.flowsHint')}>
-            <Chart option={flowsOption} height={280} />
+            <Chart
+              option={flowsOption}
+              height={280}
+              label={t('charts.flows')}
+              summary={t('charts.flowsHint')}
+              details={
+                <ChartDetails
+                  caption={t('charts.flows')}
+                  columns={[t('charts.tableCategory'), t('charts.tableAmount')]}
+                  rows={[
+                    [t('charts.expense'), money(expenseTotal)],
+                    [t('charts.income'), money(incomeTotal)],
+                    [t('charts.left'), money(left)],
+                  ]}
+                />
+              }
+            />
           </ChartFrame>
 
           {seriesFailed ? (

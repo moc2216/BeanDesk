@@ -6,6 +6,7 @@ struct Labels {
     zoom_in: &'static str,
     zoom_out: &'static str,
     actual: &'static str,
+    settings: &'static str,
 }
 
 fn labels(locales: &[String]) -> Labels {
@@ -20,6 +21,7 @@ fn labels(locales: &[String]) -> Labels {
             zoom_in: "放大",
             zoom_out: "缩小",
             actual: "实际大小",
+            settings: "设置…",
         }
     } else {
         Labels {
@@ -27,6 +29,7 @@ fn labels(locales: &[String]) -> Labels {
             zoom_in: "Zoom In",
             zoom_out: "Zoom Out",
             actual: "Actual Size",
+            settings: "Settings…",
         }
     }
 }
@@ -45,6 +48,9 @@ pub(crate) fn install(app: &AppHandle, locales: &[String]) -> tauri::Result<()> 
         .build(app)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let fullscreen = PredefinedMenuItem::fullscreen(app, None)?;
+    let settings = MenuItemBuilder::with_id("open_settings", labels.settings)
+        .accelerator("CmdOrCtrl+,")
+        .build(app)?;
 
     let items: Vec<&dyn IsMenuItem<tauri::Wry>> =
         vec![&zoom_in, &zoom_out, &actual, &separator, &fullscreen];
@@ -69,6 +75,13 @@ pub(crate) fn install(app: &AppHandle, locales: &[String]) -> tauri::Result<()> 
         }
         (None, Some(index)) => menu.insert(&view, index)?,
         (None, None) => menu.append(&view)?,
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let items = menu.items()?;
+        if let Some(MenuItemKind::Submenu(app_menu)) = items.first() {
+            app_menu.insert(&settings, 1)?;
+        }
     }
     app.set_menu(menu)?;
     Ok(())

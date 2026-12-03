@@ -185,14 +185,19 @@ function UiZoomSetting() {
 
 function GeneralSettings({ tauri }: { tauri: boolean }) {
   const { t } = useI18n()
+  const mac = tauri && /Mac/.test(navigator.userAgent)
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-col items-start gap-1.5">
-        <span className={formTitleClass}>{t('theme.label')}</span>
-        <ThemeToggle />
-      </div>
-      <Separator />
+      {!mac ? (
+        <>
+          <div className="flex flex-col items-start gap-1.5">
+            <span className={formTitleClass}>{t('theme.label')}</span>
+            <ThemeToggle />
+          </div>
+          <Separator />
+        </>
+      ) : null}
       <div className="flex flex-col items-start gap-1.5">
         <span className={formTitleClass}>{t('locale.switcherLabel')}</span>
         <LocaleToggle />

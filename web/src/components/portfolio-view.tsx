@@ -209,7 +209,7 @@ export function PortfolioView() {
 
           <div className="grid gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="relative">
-              <Chart option={option} height={340} />
+              <Chart option={option} height={340} label={t('portfolio.title')} />
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                 <span className="text-[11px] text-muted-foreground">{t('portfolio.total')}</span>
                 <span className="max-w-[70%] truncate text-sm font-semibold tabular-nums">

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
-import { NavLink, useLocation } from 'react-router'
+import { NavLink, useLocation, useNavigate } from 'react-router'
 import { BookOpenText, Menu, Settings } from 'lucide-react'
 
 import { REPORT_PAGES, navLabelKey } from '@/app-pages'
@@ -75,12 +75,43 @@ function HandbookControl({
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const starting = useStartupScreen()
   const [mobileOpen, setMobileOpen] = useState(false)
   const brand = t('brand.short')
   const settingsDesktop = pathname === '/settings' && isTauri()
   const hideLedgerErrors = settingsDesktop
-  useDocumentTitle(t('brand.window'))
+  const currentPage = REPORT_PAGES.find((page) => page.path === pathname)
+  const documentTitle =
+    pathname === '/settings'
+      ? t('settings.title')
+      : currentPage
+        ? t(currentPage.key)
+        : t('brand.window')
+  useDocumentTitle(documentTitle)
+  useEffect(() => {
+    if (!isTauri()) return
+    let disposed = false
+    let stop: (() => void) | undefined
+    void import('@tauri-apps/api/event').then(({ listen }) =>
+      listen('open-settings', () => navigate('/settings')).then((off) => {
+        if (disposed) off()
+        else stop = off
+      }),
+    )
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === ',') {
+        event.preventDefault()
+        navigate('/settings')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      disposed = true
+      window.removeEventListener('keydown', onKey)
+      stop?.()
+    }
+  }, [navigate])
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
