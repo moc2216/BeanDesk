@@ -1,5 +1,7 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { isTauri } from '@tauri-apps/api/core'
+import { toast } from 'sonner'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { BookOpenText, Menu, Settings } from 'lucide-react'
 
@@ -76,7 +78,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n()
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const starting = useStartupScreen()
+  const refreshAll = useCallback(() => {
+    void queryClient.invalidateQueries().then(() => toast.success(t('common.refreshed')))
+  }, [queryClient, t])
   const [mobileOpen, setMobileOpen] = useState(false)
   const brand = t('brand.short')
   const settingsDesktop = pathname === '/settings' && isTauri()
@@ -90,28 +96,47 @@ export function AppShell({ children }: { children: ReactNode }) {
         : t('brand.window')
   useDocumentTitle(documentTitle)
   useEffect(() => {
-    if (!isTauri()) return
     let disposed = false
-    let stop: (() => void) | undefined
-    void import('@tauri-apps/api/event').then(({ listen }) =>
-      listen('open-settings', () => navigate('/settings')).then((off) => {
-        if (disposed) off()
-        else stop = off
-      }),
-    )
+    let stops: Array<() => void> = []
+    if (isTauri()) {
+      void import('@tauri-apps/api/event').then(({ listen }) =>
+        Promise.all([
+          listen('open-settings', () => navigate('/settings')),
+          listen('navigate', (event) => {
+            if (typeof event.payload === 'string') navigate(event.payload)
+          }),
+          listen('refresh', () => refreshAll()),
+        ]).then((offs) => {
+          if (disposed) offs.forEach((off) => off())
+          else stops = offs
+        }),
+      )
+    }
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === ',') {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return
+      if (event.key === ',') {
         event.preventDefault()
         navigate('/settings')
+        return
+      }
+      if (event.key === 'r' || event.key === 'R') {
+        event.preventDefault()
+        refreshAll()
+        return
+      }
+      const index = Number(event.key)
+      if (Number.isInteger(index) && index >= 1 && index <= REPORT_PAGES.length) {
+        event.preventDefault()
+        navigate(REPORT_PAGES[index - 1].path)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => {
       disposed = true
       window.removeEventListener('keydown', onKey)
-      stop?.()
+      stops.forEach((off) => off())
     }
-  }, [navigate])
+  }, [navigate, refreshAll])
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])

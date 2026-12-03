@@ -9,6 +9,7 @@ import type { LeafPaths } from '../catalog'
 export const en = {
   common: {
     refresh: 'Refresh',
+    refreshed: 'Refreshed',
     retry: 'Retry',
     asOf: 'As of {date}',
     rangeJoiner: 'to',
@@ -203,7 +204,7 @@ export const en = {
     filterPeriod: 'Period',
     kpiUnavailable: 'No data',
     savingsUndefined: 'No income this period',
-    title: 'Charts',
+    title: 'Overview',
     netWorth: 'Net worth',
     assets: 'Assets',
     liabilities: 'Liabilities',

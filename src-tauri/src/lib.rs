@@ -115,7 +115,21 @@ pub fn run() {
         .plugin(tauri_plugin_log::Builder::new().skip_logger().build())
         .plugin(tauri_plugin_process::init())
         .on_menu_event(|app, event| {
-            let action = match event.id().as_ref() {
+            let id = event.id().as_ref().to_string();
+            if id == "refresh" {
+                let _ = app.emit("refresh", ());
+                return;
+            }
+            if let Some(index) = id
+                .strip_prefix("nav_")
+                .and_then(|rest| rest.parse::<usize>().ok())
+            {
+                if let Some(path) = menu::REPORT_PATHS.get(index) {
+                    let _ = app.emit("navigate", *path);
+                }
+                return;
+            }
+            let action = match id.as_str() {
                 "ui_zoom_in" => "in",
                 "ui_zoom_out" => "out",
                 "ui_zoom_reset" => "reset",

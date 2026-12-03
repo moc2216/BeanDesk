@@ -14,6 +14,7 @@ import { en } from './en'
 export const zhCN = {
   common: {
     refresh: '刷新',
+    refreshed: '已刷新',
     retry: '重试',
     asOf: '截至 {date}',
     rangeJoiner: '至',
@@ -206,7 +207,7 @@ export const zhCN = {
     filterPeriod: '筛选期间',
     kpiUnavailable: '未取得数据',
     savingsUndefined: '本期收入为零',
-    title: '图表',
+    title: '总览',
     netWorth: '净资产',
     assets: '总资产',
     liabilities: '总负债',

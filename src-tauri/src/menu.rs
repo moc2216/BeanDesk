@@ -1,12 +1,27 @@
 use tauri::menu::{IsMenuItem, Menu, MenuItemBuilder, MenuItemKind, PredefinedMenuItem, Submenu};
-use tauri::AppHandle;
+use tauri::{AppHandle, Wry};
+
+/// Report pages in the same order as `web/src/app-pages.ts`.
+pub(crate) const REPORT_PATHS: [&str; 8] = [
+    "/",
+    "/balance-sheet",
+    "/income-statement",
+    "/cash-flow",
+    "/charts",
+    "/journal",
+    "/documents",
+    "/query",
+];
 
 struct Labels {
     view: &'static str,
     zoom_in: &'static str,
     zoom_out: &'static str,
     actual: &'static str,
+    refresh: &'static str,
     settings: &'static str,
+    reports: &'static str,
+    pages: [&'static str; REPORT_PATHS.len()],
 }
 
 fn labels(locales: &[String]) -> Labels {
@@ -21,7 +36,19 @@ fn labels(locales: &[String]) -> Labels {
             zoom_in: "放大",
             zoom_out: "缩小",
             actual: "实际大小",
+            refresh: "刷新",
             settings: "设置…",
+            reports: "报表",
+            pages: [
+                "试算平衡表",
+                "资产负债表",
+                "利润表",
+                "现金流量表",
+                "总览",
+                "日记账",
+                "凭证",
+                "BQL 查询",
+            ],
         }
     } else {
         Labels {
@@ -29,12 +56,25 @@ fn labels(locales: &[String]) -> Labels {
             zoom_in: "Zoom In",
             zoom_out: "Zoom Out",
             actual: "Actual Size",
+            refresh: "Refresh",
             settings: "Settings…",
+            reports: "Reports",
+            pages: [
+                "Trial Balance",
+                "Balance Sheet",
+                "Income Statement",
+                "Cash Flow",
+                "Overview",
+                "Journal",
+                "Documents",
+                "BQL Query",
+            ],
         }
     }
 }
 
-/// Replace the stock View menu with one that also carries the UI zoom commands.
+/// Replace the stock View menu with one that also carries the UI zoom and
+/// refresh commands, and add a Reports menu that mirrors the in-app navigation.
 pub(crate) fn install(app: &AppHandle, locales: &[String]) -> tauri::Result<()> {
     let labels = labels(locales);
     let zoom_in = MenuItemBuilder::with_id("ui_zoom_in", labels.zoom_in)
@@ -46,36 +86,43 @@ pub(crate) fn install(app: &AppHandle, locales: &[String]) -> tauri::Result<()> 
     let actual = MenuItemBuilder::with_id("ui_zoom_reset", labels.actual)
         .accelerator("CmdOrCtrl+0")
         .build(app)?;
+    let refresh = MenuItemBuilder::with_id("refresh", labels.refresh)
+        .accelerator("CmdOrCtrl+R")
+        .build(app)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let fullscreen = PredefinedMenuItem::fullscreen(app, None)?;
     let settings = MenuItemBuilder::with_id("open_settings", labels.settings)
         .accelerator("CmdOrCtrl+,")
         .build(app)?;
 
-    let items: Vec<&dyn IsMenuItem<tauri::Wry>> =
-        vec![&zoom_in, &zoom_out, &actual, &separator, &fullscreen];
-    let view = Submenu::with_items(app, labels.view, true, &items)?;
+    let view_items: Vec<&dyn IsMenuItem<Wry>> = vec![
+        &zoom_in,
+        &zoom_out,
+        &actual,
+        &separator,
+        &refresh,
+        &fullscreen,
+    ];
+    let view = Submenu::with_items(app, labels.view, true, &view_items)?;
+
+    let mut page_items = Vec::with_capacity(REPORT_PATHS.len());
+    for (index, label) in labels.pages.iter().enumerate() {
+        page_items.push(
+            MenuItemBuilder::with_id(format!("nav_{index}"), *label)
+                .accelerator(format!("CmdOrCtrl+{}", index + 1))
+                .build(app)?,
+        );
+    }
+    let page_refs: Vec<&dyn IsMenuItem<Wry>> = page_items
+        .iter()
+        .map(|item| item as &dyn IsMenuItem<Wry>)
+        .collect();
+    let reports = Submenu::with_items(app, labels.reports, true, &page_refs)?;
 
     let menu = Menu::default(app)?;
-    let mut view_index = None;
-    let mut help_index = None;
-    for (index, item) in menu.items()?.iter().enumerate() {
-        if let MenuItemKind::Submenu(submenu) = item {
-            match submenu.text()?.as_str() {
-                "View" => view_index = Some(index),
-                "Help" => help_index = Some(index),
-                _ => {}
-            }
-        }
-    }
-    match (view_index, help_index) {
-        (Some(index), _) => {
-            menu.remove_at(index)?;
-            menu.insert(&view, index)?;
-        }
-        (None, Some(index)) => menu.insert(&view, index)?,
-        (None, None) => menu.append(&view)?,
-    }
+    replace_submenu(&menu, "View", &view)?;
+    insert_before(&menu, "Window", &reports)?;
+
     #[cfg(target_os = "macos")]
     {
         let items = menu.items()?;
@@ -85,4 +132,32 @@ pub(crate) fn install(app: &AppHandle, locales: &[String]) -> tauri::Result<()> 
     }
     app.set_menu(menu)?;
     Ok(())
+}
+
+fn replace_submenu(menu: &Menu<Wry>, title: &str, replacement: &Submenu<Wry>) -> tauri::Result<()> {
+    let items = menu.items()?;
+    match submenu_index(&items, title) {
+        Some(index) => {
+            menu.remove_at(index)?;
+            menu.insert(replacement, index)?;
+        }
+        None => menu.append(replacement)?,
+    }
+    Ok(())
+}
+
+fn insert_before(menu: &Menu<Wry>, title: &str, item: &Submenu<Wry>) -> tauri::Result<()> {
+    let items = menu.items()?;
+    match submenu_index(&items, title) {
+        Some(index) => menu.insert(item, index)?,
+        None => menu.append(item)?,
+    }
+    Ok(())
+}
+
+fn submenu_index(items: &[MenuItemKind<Wry>], title: &str) -> Option<usize> {
+    items.iter().position(|item| match item {
+        MenuItemKind::Submenu(submenu) => submenu.text().is_ok_and(|text| text == title),
+        _ => false,
+    })
 }
