@@ -249,6 +249,7 @@ export const en = {
     topPayeesHint: 'Largest total spending per payee, all time.',
     tableCategory: 'Category',
     tableAmount: 'Amount',
+    tableShare: 'Share',
     otherLabel: 'Other',
     otherBuckets: 'Other ({count})',
     noSeries: 'No data recorded yet.',

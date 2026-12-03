@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { EChartsOption } from 'echarts'
 import { Settings2, TriangleAlertIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Chart } from '@/components/echart'
@@ -131,8 +131,14 @@ function ChartDetails({
   const { t } = useI18n()
   return (
     <details className="mt-2 text-xs text-muted-foreground">
-      <summary className="cursor-pointer select-none">{t('charts.details')}</summary>
-      <div className="mt-2 overflow-x-auto">
+      <summary className="cursor-pointer select-none">
+        {t('charts.details')} ({rows.length})
+      </summary>
+      <div
+        className="mt-2 max-h-64 overflow-auto rounded-md border border-border/60"
+        tabIndex={0}
+        aria-label={caption}
+      >
         <table className="w-full border-collapse">
           <caption className="sr-only">{caption}</caption>
           <thead>
@@ -142,7 +148,7 @@ function ChartDetails({
                   key={column}
                   scope="col"
                   className={cn(
-                    'border-b border-border/60 py-1 font-medium',
+                    'sticky top-0 z-10 border-b border-border/60 bg-card px-2 py-1.5 font-medium',
                     index === 0 ? 'text-left' : 'text-right',
                   )}
                 >
@@ -158,7 +164,7 @@ function ChartDetails({
                   <td
                     key={cellIndex}
                     className={cn(
-                      'border-b border-border/40 py-1',
+                      'border-b border-border/40 px-2 py-1',
                       cellIndex === 0 ? 'text-left' : 'text-right tabular-nums',
                     )}
                   >
@@ -174,7 +180,7 @@ function ChartDetails({
   )
 }
 
-function Pie({ items, top, label, ariaLabel, currency }: { items: Array<{ name: string; value: number; color?: string }>; top: number; label: string; ariaLabel: string; currency: string }) {
+function Pie({ items, top, label, ariaLabel, currency, details }: { items: Array<{ name: string; value: number; color?: string }>; top: number; label: string; ariaLabel: string; currency: string; details?: ReactNode }) {
   const { formatCurrency } = useI18n()
   const { isDark } = useTheme()
   const labelColor = isDark ? '#c4c4cc' : '#52525b'
@@ -219,10 +225,10 @@ function Pie({ items, top, label, ariaLabel, currency }: { items: Array<{ name: 
     }),
     [items, top, label, currency, formatCurrency, labelColor, strongColor],
   )
-  return <Chart option={option} height={260} label={ariaLabel} />
+  return <Chart option={option} height={260} label={ariaLabel} details={details} />
 }
 
-function Treemap({ nodes, currency, ariaLabel }: { nodes: AccountNode[]; currency: string; ariaLabel: string }) {
+function Treemap({ nodes, currency, ariaLabel, details }: { nodes: AccountNode[]; currency: string; ariaLabel: string; details?: ReactNode }) {
   const { formatCurrency } = useI18n()
   const { format: formatAccount } = useAccountDisplay()
   const { isDark } = useTheme()
@@ -233,10 +239,20 @@ function Treemap({ nodes, currency, ariaLabel }: { nodes: AccountNode[]; currenc
       name: formatAccount(node.name),
       value: Math.abs(node.total),
       itemStyle: { color },
+      label: {
+        show: true,
+        formatter: '{b}',
+        fontSize: 11,
+        color: '#ffffff',
+        textBorderColor: isDark ? '#111111' : 'rgba(0, 0, 0, 0.55)',
+        textBorderWidth: 2,
+        overflow: 'truncate' as const,
+      },
       children: visible(node.children).map((child) => ({
         name: formatAccount(child.name),
         value: Math.abs(child.total),
         itemStyle: { color },
+        label: { show: false },
       })),
     }
   })
@@ -256,7 +272,7 @@ function Treemap({ nodes, currency, ariaLabel }: { nodes: AccountNode[]; currenc
           roam: false,
           breadcrumb: { show: false },
           upperLabel: { show: false },
-          label: { show: false, overflow: 'truncate' },
+          label: { show: true, overflow: 'truncate' },
           itemStyle: {
             color: 'transparent',
             borderColor: isDark ? '#1f1f21' : '#ffffff',
@@ -289,7 +305,7 @@ function Treemap({ nodes, currency, ariaLabel }: { nodes: AccountNode[]; currenc
           )
         })}
       </div>
-      <Chart option={option} height={240} label={ariaLabel} />
+      <Chart option={option} height={240} label={ariaLabel} details={details} />
     </div>
   )
 }
@@ -714,6 +730,23 @@ export function Charts() {
                   label={t('charts.topShare')}
                   ariaLabel={t('charts.allocation')}
                   currency={currency}
+                  details={
+                    <ChartDetails
+                      caption={t('charts.allocation')}
+                      columns={[
+                        t('charts.tableCategory'),
+                        t('charts.tableAmount'),
+                        t('charts.tableShare'),
+                      ]}
+                      rows={allocation.items.map((item) => [
+                        item.name,
+                        formatCurrency(item.value, currency),
+                        allocation.total > 0
+                          ? ((item.value / allocation.total) * 100).toFixed(1) + '%'
+                          : '—',
+                      ])}
+                    />
+                  }
                 />
                 <p className="text-xs text-muted-foreground">
                   {t(
@@ -725,20 +758,6 @@ export function Charts() {
                   )}{' '}
                   {allocation.effective.toFixed(1)}
                 </p>
-                <details className="mt-2 text-xs text-muted-foreground">
-                  <summary className="cursor-pointer select-none">{t('charts.details')}</summary>
-                  <ul className="mt-2 grid gap-1">
-                    {allocation.items.map((item) => (
-                      <li key={item.name} className="flex items-center justify-between gap-3">
-                        <span>{item.name}</span>
-                        <span className="tabular-nums">
-                          {formatCurrency(item.value, currency)}
-                          {allocation.total > 0 ? ' · ' + ((item.value / allocation.total) * 100).toFixed(1) + '%' : ''}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
               </>
             ) : (
               <p className="py-12 text-center text-xs text-muted-foreground">
@@ -754,20 +773,17 @@ export function Charts() {
                   nodes={expenses?.children ?? []}
                   currency={currency}
                   ariaLabel={t('charts.spending')}
+                  details={
+                    <ChartDetails
+                      caption={t('charts.spending')}
+                      columns={[t('charts.tableCategory'), t('charts.tableAmount')]}
+                      rows={visible(expenses?.children ?? []).map((node) => [
+                        formatAccount(node.name),
+                        formatCurrency(Math.abs(node.total), currency),
+                      ])}
+                    />
+                  }
                 />
-                <details className="mt-2 text-xs text-muted-foreground">
-                  <summary className="cursor-pointer select-none">{t('charts.details')}</summary>
-                  <ul className="mt-2 grid gap-1">
-                    {visible(expenses?.children ?? []).map((node) => (
-                      <li key={node.name} className="flex items-center justify-between gap-3">
-                        <span>{formatAccount(node.name)}</span>
-                        <span className="tabular-nums">
-                          {formatCurrency(Math.abs(node.total), currency)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
               </>
             ) : (
               <p className="py-12 text-center text-xs text-muted-foreground">

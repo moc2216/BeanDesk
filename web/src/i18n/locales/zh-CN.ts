@@ -252,6 +252,7 @@ export const zhCN = {
     topPayeesHint: '按收款方汇总的历史支出，取前十二名。',
     tableCategory: '类别',
     tableAmount: '金额',
+    tableShare: '占比',
     otherLabel: '其他',
     otherBuckets: '其他（{count} 类）',
     noSeries: '还没有可绘制的数据。',
