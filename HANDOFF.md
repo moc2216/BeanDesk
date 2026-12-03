@@ -1,7 +1,7 @@
 # HANDOFF · BeanDesk 二次开发交接
 
 > 给未来的自己或新会话：读完这一页就能继续，不必翻聊天记录。
-> 最后更新：2026-11-29 19:55（官方 fork 完成后）。
+> 最后更新：2026-12-04 01:55（Apple HIG v1 合入 main，0.4.0 打包）。
 > 阅读顺序：本文件（现状/下一步/坑）→ `SECONDARY-DEVELOPMENT.md`（改了什么）→ `docs/decisions/`（为什么）。
 
 ## 0. 30 秒恢复
@@ -19,22 +19,25 @@ gh run list -R moc2216/BeanDesk --branch main --limit 3
 | 远端 | `origin` = `moc2216/BeanDesk`（官方 fork，公开）；`upstream` = `SuperDaniel-cn/BeanDesk` |
 | 默认分支 | `main`，与 `ui/report-refine-2026-11-28` 指向同一提交 |
 | 当前提交 | 以 `git log -1 main` 为准（2026-11-29 起 `main` 与分支同步） |
-| 版本 | `0.3.0`（`src-tauri/tauri.conf.json`、`web/package.json`、`src-tauri/Cargo.toml` 同步） |
+| 版本 | `0.4.0`（`src-tauri/tauri.conf.json`、`web/package.json`、`src-tauri/Cargo.toml` 同步） |
 | identifier | `app.beandesk.desktop`（保留，沿用本机数据目录） |
 | 自动更新 | 已关闭，`plugins.updater = null`，无 endpoint / 公钥 |
 | 最近全绿 CI | run `46259480897`（`ec7068a`）：web / rust / docs / windows 全 success |
-| 测试基线 | Web `196 pass / 0 fail`（26 文件，543 expect）；Rust `155 passed`（本机） |
+| 测试基线 | Web `200 pass / 0 fail`（27 文件，552 expect）；Rust `155 passed`（本机） |
 | 已发布 | `v0.3.0`（2026-11-29）：https://github.com/moc2216/BeanDesk/releases/tag/v0.3.0 |
 | 上游历史 | `5b8c90d` 以 `-s ours` 接上 `upstream/main`：behind 0、ahead 84，文件树未变；此后 Sync fork 可正常用 |
 | 旧仓库 | `moc2216/BeanDesk-standalone-2026-11-29`，已归档只读 |
 | 全量备份 | `~/dev/BeanDesk-backups/BeanDesk-all-2026-11-29.bundle`（8.0 MB，`git bundle --all`） |
-| Mac 安装 | `/Applications/BeanDesk.app` 0.3.0，构建于 2026-11-29 21:43，含 `5a9171b`（#78 L1）；旧包在 `~/.Trash/BeanDesk-before-policy-backup-2026-11-29.app` |
+| Mac 安装 | `/Applications/BeanDesk.app` 0.4.0，构建于 2026-12-04，来自 `design/apple-hig-v1-2026-12-04` 合并后的 main；旧包在 `~/.Trash/BeanDesk-before-hig-v1-2026-12-04.app` |
 
 > 注意：`/tmp` 里的旧备份已被系统清理；以 `~/dev/BeanDesk-backups/` 为准。
 
 ## 1. 现在是什么状态
 
 **已完成并验证**
+
+- **Apple HIG v1（0.4.0）**：图表 `figure`+`aria-label`+明细表、明细内部滚动、treemap 直接标签；窗口标题随页面；macOS 强制跟随系统外观；菜单栏「报表」`⌘1–⌘8` 与「刷新」`⌘R`；「图表」改名「总览」并接管 `/` 落地页（试算平衡表移到 `/trial-balance`）；日记账列宽可拖拽并记忆。
+- **未做（有意）**：独立 macOS 设置窗口——第二个 webview 会再跑一次 `openConnection()`，可能重复启动账本服务，需先给 DesktopProvider 加只读模式，风险大于收益。
 
 - **设计体系**：暖白画布 `#FAFAF8`、等明度数据色、报表摘要带 + 右栏、12px 圆角、树图图例；标题/KPI 使用 `--heading: #0c0f14`，正文保持 `#1d1d1f`；ADR 0007。
 - **会计期间**：先选后应用、顶栏四图标、`FilterX` 清除、切换保留旧值直到新数据到达。
